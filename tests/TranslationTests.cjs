@@ -39,7 +39,7 @@ assert.ok(!('schemaVersion' in config), 'no version metadata in user config');
 for (const entry of config.menus) assert.deepEqual(Object.keys(entry).sort(), ['menu', 'showInNavbar', 'showNavbar']);
 const widgetSource = fs.readFileSync(path.join(root, 'src/ui/actionscript/NavBar/NavbarWidget.as'), 'utf8');
 for (const key of english.keys()) assert.ok(widgetSource.includes('"' + key + '"'), 'SWF owns ' + key);
-assert.equal(english.size, 10, 'nine menu labels and hold hint; no removed tutorial strings');
+assert.equal(english.size, 11, 'ten menu labels and hold hint; no removed tutorial strings');
 for (const folder of ['src/skse', 'src/ui/actionscript/NavBar']) {
     for (const name of fs.readdirSync(path.join(root, folder)).filter(n => /\.(cpp|as)$/.test(n))) {
         const text = fs.readFileSync(path.join(root, folder, name), 'utf8');

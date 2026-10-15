@@ -15,6 +15,7 @@ namespace Navbar
 			{ "MapMenu", true, true },
 			{ "BestiaryMenu", true, true },
 			{ "StatsMenu", true, true },
+			{ "HeroMenu", true, true },
 			{ "MetaSkillsMenu", true, true },
 			{ "Sleep/Wait Menu", true, true },
 			{ "CharacterSheet", true, true },

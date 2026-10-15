@@ -100,7 +100,7 @@ namespace Navbar::Loader
 					!a_params.thisPtr->GetMember("holder", &holder) || !holder.IsDisplayObject()) {
 					return;
 				}
-				holder.SetMember("_visible", RE::GFxValue(true));
+				holder.SetMember("_visible", RE::GFxValue(!Menus::NavbarExcluded()));
 				Navigation::Configure(view, widget);
 			}
 

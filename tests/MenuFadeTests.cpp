@@ -22,7 +22,7 @@ int main()
 	try {
 		// Source is deliberately not an input: leaving Map/Skills must not
 		// request a screen cover when the destination is an ordinary menu.
-		for (const auto target : { "InventoryMenu", "MagicMenu", "MapMenu", "StatsMenu", "BestiaryMenu", "MetaSkillsMenu", "Sleep/Wait Menu", "CharacterSheet", "AchievementMenu", "ExtraMenu" }) {
+		for (const auto target : { "InventoryMenu", "MagicMenu", "MapMenu", "StatsMenu", "HeroMenu", "BestiaryMenu", "MetaSkillsMenu", "Sleep/Wait Menu", "CharacterSheet", "AchievementMenu", "ExtraMenu" }) {
 			const auto old = PresentationFor("fullscreen", target);
 			const auto menu = PresentationFor("menu", target);
 			Check(!old.menu && old.fullscreen);

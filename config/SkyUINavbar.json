@@ -25,6 +25,8 @@
     { "menu": "MapMenu", "showNavbar": true, "showInNavbar": true },
     { "menu": "BestiaryMenu", "showNavbar": true, "showInNavbar": true },
     { "menu": "StatsMenu", "showNavbar": true, "showInNavbar": true },
+    // Enderal's Hero Menu. It replaces the vanilla Skills entry when installed.
+    { "menu": "HeroMenu", "showNavbar": true, "showInNavbar": true },
     { "menu": "MetaSkillsMenu", "showNavbar": true, "showInNavbar": true },
     { "menu": "Sleep/Wait Menu", "showNavbar": true, "showInNavbar": true },
     { "menu": "CharacterSheet", "showNavbar": true, "showInNavbar": true },

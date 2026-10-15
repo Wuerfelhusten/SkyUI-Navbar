@@ -2,6 +2,7 @@ $SkyUINavbar_Inventory	Inventar
 $SkyUINavbar_Magic	Magie
 $SkyUINavbar_Map	Karte
 $SkyUINavbar_Skills	Fertigkeiten
+$SkyUINavbar_HeroMenu	Heldenmenü
 $SkyUINavbar_Bestiary	Bestiarium
 $SkyUINavbar_CustomSkills	Zusatzfertigkeiten
 $SkyUINavbar_Wait	Warten

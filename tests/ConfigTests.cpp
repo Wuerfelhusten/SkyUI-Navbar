@@ -31,7 +31,7 @@ int main(int argc, char** argv)
 {
 	try {
 		const auto defaults = Navbar::ConfigData::Defaults();
-		Check(defaults.menus.size() == 9, "all nine supported menus listed");
+		Check(defaults.menus.size() == 10, "all ten supported menus listed");
 		for (std::size_t i = 0; i < defaults.menus.size(); ++i) {
 			Check(defaults.menus[i].showNavbar && defaults.menus[i].showInNavbar, "supported menus enabled; availability is detected at runtime");
 		}
@@ -75,7 +75,7 @@ int main(int argc, char** argv)
 		}
 		Check(defaults.Find("StatsMenu") == 4, "skills follows bestiary");
 		const std::vector<std::string> expectedOrder{ "InventoryMenu", "MagicMenu", "MapMenu", "BestiaryMenu",
-			"StatsMenu", "MetaSkillsMenu", "Sleep/Wait Menu", "CharacterSheet", "AchievementMenu" };
+			"StatsMenu", "HeroMenu", "MetaSkillsMenu", "Sleep/Wait Menu", "CharacterSheet", "AchievementMenu" };
 		for (std::size_t i = 0; i < expectedOrder.size(); ++i) {
 			Check(defaults.menus[i].menu == expectedOrder[i], "requested default menu order");
 			Check(Navbar::NextMenuIndex(defaults.menus, static_cast<int>(i), [](const auto&) { return true; }) ==

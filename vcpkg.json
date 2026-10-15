@@ -1,6 +1,6 @@
 {
   "name": "skyui-navbar",
-  "version-string": "1.0.0",
+  "version-string": "1.0.1",
   "description": "Navigation Bar for SkyUI: mouse, keyboard and controller navigation between Skyrim menus",
   "dependencies": [
     {

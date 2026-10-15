@@ -1,6 +1,11 @@
 #include "MenuAdapters.h"
 #include "FadeOverlay.h"
 #include "SkillsBackground.h"
+#include <algorithm>
+#include <cctype>
+#include <cstring>
+#include <ranges>
+#include <string>
 #ifdef PlaySound
 #	undef PlaySound
 #endif
@@ -25,13 +30,45 @@ namespace Navbar::Menus
 			RE::BSResourceNiBinaryStream stream(a_path);
 			return stream.good();
 		}
+		bool IsExcludedPlayerForm()
+		{
+			// The vanilla transformations swap the player race to WerewolfBeastRace or
+			// DLC1VampireBeastRace. Editor IDs keep this check independent of runtime offsets.
+			const auto player = RE::PlayerCharacter::GetSingleton();
+			const auto race = player ? player->GetRace() : nullptr;
+			const auto editorID = race ? race->GetFormEditorID() : nullptr;
+			if (!editorID) {
+				return false;
+			}
+			std::string name(editorID);
+			std::ranges::transform(name, name.begin(), [](unsigned char a_character) {
+				return static_cast<char>(std::tolower(a_character));
+			});
+			return name.find("werewolf") != std::string::npos ||
+			       name.find("vampirelord") != std::string::npos ||
+			       name.find("vampirebeast") != std::string::npos;
+		}
+		bool MatchesMovie(const MenuRoute& a_route, RE::IMenu* a_menu)
+		{
+			if (!a_route.movieToken) {
+				return true;
+			}
+			const auto definition = a_menu && a_menu->uiMovie ? a_menu->uiMovie->GetMovieDef() : nullptr;
+			const auto url = definition ? definition->GetFileURL() : nullptr;
+			return url && std::strstr(url, a_route.movieToken) != nullptr;
+		}
+	}
+
+	bool NavbarExcluded()
+	{
+		return IsExcludedPlayerForm();
 	}
 
 	bool Matches(std::string_view a_name, RE::IMenu* a_menu)
 	{
 		const auto ui = RE::UI::GetSingleton();
 		const auto route = RouteFor(a_name);
-		if (!ui || !a_menu || ui->GetMenu(route.nativeName).get() != a_menu) {
+		if (!ui || !a_menu || ui->GetMenu(route.nativeName).get() != a_menu || !MatchesMovie(route, a_menu)) {
 			return false;
 		}
 		RE::GFxValue root;
@@ -48,8 +85,8 @@ namespace Navbar::Menus
 	{
 		const auto ui = RE::UI::GetSingleton();
 		const auto route = RouteFor(a_name);
-		return ui && ui->IsMenuOpen(route.nativeName) &&
-		       (route.protocol != MenuProtocol::kMetaSkills || Movie(a_name));
+		const bool customMovie = route.protocol == MenuProtocol::kMetaSkills || route.protocol == MenuProtocol::kHero;
+		return ui && ui->IsMenuOpen(route.nativeName) && (!customMovie || Movie(a_name));
 	}
 	bool Available(std::string_view a_name)
 	{
@@ -62,8 +99,17 @@ namespace Navbar::Menus
 		if (it == ui->menuMap.end() || (!it->second.create && !it->second.menu)) {
 			return false;
 		}
+		// Enderal's Hero Menu is the replacement for the vanilla Skills page.
+		// Keep the native StatsMenu untouched, but do not expose it through our
+		// navigation surface while Enderal's hero movie is installed.
+		if (a_name == "StatsMenu" && Available("HeroMenu")) {
+			return false;
+		}
 		if (route.protocol == MenuProtocol::kMetaSkills) {
 			return HasAsset("Interface/MetaSkillsMenu/CustomMetaMenu.swf") && HasAsset("Scripts/metaSkillMenuScript.pex");
+		}
+		if (route.protocol == MenuProtocol::kHero) {
+			return HasAsset("Interface/00e_heromenu.swf");
 		}
 		if (route.protocol == MenuProtocol::kAchievements) {
 			const auto hud = ui->GetMenu(RE::HUDMenu::MENU_NAME);
@@ -137,7 +183,8 @@ namespace Navbar::Menus
 			return false;
 		}
 		const auto route = RouteFor(a_name);
-		if (route.protocol == MenuProtocol::kMetaSkills && RE::UI::GetSingleton()->IsMenuOpen("CustomMenu")) {
+		if ((route.protocol == MenuProtocol::kMetaSkills || route.protocol == MenuProtocol::kHero) &&
+			RE::UI::GetSingleton()->IsMenuOpen("CustomMenu")) {
 			return false;
 		}
 		if (route.openEvent) {
@@ -147,6 +194,12 @@ namespace Navbar::Menus
 			const auto                                               vm = RE::BSScript::Internal::VirtualMachine::GetSingleton();
 			RE::BSTSmartPointer<RE::BSScript::IStackCallbackFunctor> callback;
 			return vm && vm->DispatchStaticCall("Bestiary", "Open", RE::MakeFunctionArguments(), callback);
+		}
+		if (route.protocol == MenuProtocol::kHero) {
+			const auto vm = RE::BSScript::Internal::VirtualMachine::GetSingleton();
+			RE::BSTSmartPointer<RE::BSScript::IStackCallbackFunctor> callback;
+			return vm && vm->DispatchStaticCall("UI", "OpenCustomMenu",
+				RE::MakeFunctionArguments<RE::BSString, std::uint32_t>("00e_heromenu", 0), callback);
 		}
 		if (route.protocol == MenuProtocol::kWait) {
 			RE::SleepWaitMenu::ToggleOpenMenu(false);

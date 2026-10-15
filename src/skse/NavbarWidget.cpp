@@ -6,6 +6,23 @@
 
 namespace Navbar::Widget
 {
+	void SetVisible(RE::GFxMovieView* a_movie, bool a_visible)
+	{
+		RE::GFxValue holder;
+		if (!a_movie || !a_movie->GetVariable(&holder, "_root.NavBarForSkyUI") || !holder.IsDisplayObject()) {
+			return;
+		}
+		if (a_visible) {
+			RE::GFxValue content, widget, initialized;
+			if (!holder.GetMember("content", &content) || !content.IsDisplayObject() ||
+				!content.GetMember("navbar", &widget) || !widget.IsDisplayObject() ||
+				!widget.GetMember("initialized", &initialized) || !initialized.IsBool() || !initialized.GetBool()) {
+				return;
+			}
+		}
+		holder.SetMember("_visible", RE::GFxValue(a_visible));
+	}
+
 	std::vector<TabAnimation> CaptureAnimationState(RE::GFxMovieView* a_movie)
 	{
 		std::vector<TabAnimation> result;

@@ -478,7 +478,8 @@ assert.equal(uninitializedPicker.setPicker(true, 'InventoryMenu'), false);
 console.log('Hold picker presentation, mouse exclusion, unavailable targets and animation continuity passed.');
 for (const [menu, linkage] of [['MagicMenu', 'NavbarMagicIcon'], ['BestiaryMenu', 'NavbarBestiaryIcon'],
     ['AchievementMenu', 'NavbarAchievementsIcon'], ['Sleep/Wait Menu', 'NavbarWaitIcon'],
-    ['MetaSkillsMenu', 'NavbarCustomSkillsIcon'], ['CharacterSheet', 'NavbarCharacterIcon']]) {
+    ['MetaSkillsMenu', 'NavbarCustomSkillsIcon'], ['CharacterSheet', 'NavbarCharacterIcon'],
+    ['HeroMenu', 'NavbarSkillsIcon']]) {
     const iconWidget = new Widget();
     iconWidget._parent = new MovieClip();
     iconWidget.initialize(api, menu, [{ menu, label: menu, available: true }], bounds);
@@ -596,7 +597,7 @@ delete flashGlobals.skyui;
 // Menu naming is a SWF concern, never supplied by JSON or the loader.
 const names = {
     InventoryMenu: 'Inventory', MagicMenu: 'Magic', MapMenu: 'Map',
-    BestiaryMenu: 'Bestiary', StatsMenu: 'Skills', MetaSkillsMenu: 'CustomSkills',
+    BestiaryMenu: 'Bestiary', StatsMenu: 'Skills', HeroMenu: 'HeroMenu', MetaSkillsMenu: 'CustomSkills',
     'Sleep/Wait Menu': 'Wait', CharacterSheet: 'Character', AchievementMenu: 'Achievements'
 };
 const translatedWidget = new Widget();

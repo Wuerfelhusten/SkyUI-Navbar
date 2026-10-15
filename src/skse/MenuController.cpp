@@ -70,10 +70,20 @@ namespace Navbar
 			const std::string name = a_event->menuName.c_str();
 			const bool        opening = a_event->opening;
 			SKSE::GetTaskInterface()->AddTask([this, name, opening]() {
+				const auto ui = RE::UI::GetSingleton();
+				const auto host = ui ? ui->GetMenu(name).get() : nullptr;
 				const auto& menus = Configuration::Get().menus;
 				for (std::size_t i = 0; i < menus.size(); ++i) {
 					if (RouteFor(menus[i].menu).nativeName != name ||
-						(!menus[i].showNavbar && !menus[i].showInNavbar)) {
+						(!menus[i].showNavbar && !menus[i].showInNavbar) || !Menus::Available(menus[i].menu)) {
+						continue;
+					}
+					const auto protocol = RouteFor(menus[i].menu).protocol;
+					if (opening && (protocol == MenuProtocol::kMetaSkills || protocol == MenuProtocol::kHero) &&
+						!Menus::Matches(menus[i].menu, host)) {
+						continue;
+					}
+					if (!opening && !states[i].open) {
 						continue;
 					}
 					OnMenuEvent(static_cast<int>(i), opening);
@@ -124,14 +134,20 @@ namespace Navbar
 		const auto& menus = Configuration::Get().menus;
 		for (std::size_t i = 0; i < states.size(); ++i) {
 			auto& state = states[i];
-			if (!state.open || !menus[i].showNavbar) {
+			if (!state.open || !menus[i].showNavbar || !Menus::Available(menus[i].menu)) {
 				continue;
 			}
 			if (!ui->IsMenuOpen(RouteFor(menus[i].menu).nativeName)) {
 				continue;
 			}
 			auto movie = Menus::Movie(menus[i].menu);
+			if (Menus::NavbarExcluded()) {
+				Widget::SetVisible(movie.get(), false);
+				keepWatching = true;
+				continue;
+			}
 			if (movie && state.loadedMovie == movie.get()) {
+				Widget::SetVisible(movie.get(), true);
 				Widget::UpdateLayout(movie.get());
 				keepWatching = true;
 				continue;

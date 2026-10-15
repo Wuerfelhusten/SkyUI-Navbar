@@ -96,6 +96,7 @@ class NavbarWidget extends MovieClip
             MapMenu: "$SkyUINavbar_Map",
             BestiaryMenu: "$SkyUINavbar_Bestiary",
             StatsMenu: "$SkyUINavbar_Skills",
+            HeroMenu: "$SkyUINavbar_HeroMenu",
             MetaSkillsMenu: "$SkyUINavbar_CustomSkills",
             CharacterSheet: "$SkyUINavbar_Character",
             AchievementMenu: "$SkyUINavbar_Achievements"
@@ -113,6 +114,7 @@ class NavbarWidget extends MovieClip
         if (menu == "InventoryMenu") { return "NavbarInventoryIcon"; }
         if (menu == "MapMenu") { return "NavbarMapIcon"; }
         if (menu == "StatsMenu") { return "NavbarSkillsIcon"; }
+        if (menu == "HeroMenu") { return "NavbarSkillsIcon"; }
         if (menu == "MagicMenu") { return "NavbarMagicIcon"; }
         if (menu == "BestiaryMenu") { return "NavbarBestiaryIcon"; }
         if (menu == "AchievementMenu") { return "NavbarAchievementsIcon"; }

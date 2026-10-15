@@ -27,6 +27,11 @@ int main()
 		check(RouteFor("StatsMenu").nativeName == "StatsMenu", "CSF reuses the existing StatsMenu host, not CustomMenu");
 		check(meta.openEvent && std::string_view(meta.openEvent) != "MetaSkillMenu_Selection",
 			"CSM tab always requests the selector, never the last selected skill tree");
+		const auto hero = RouteFor("HeroMenu");
+		check(hero.nativeName == "CustomMenu" && hero.protocol == MenuProtocol::kHero, "Enderal hero menu uses CustomMenu");
+		check(std::string_view(hero.root) == "_root.heromenu_mc", "hero menu matches its owner root");
+		check(std::string_view(hero.movieToken) == "_heromenu.swf", "hero menu identifies the Enderal movie");
+		check(NeedsUnpausedOpen("HeroMenu"), "hero menu opening must not inherit overlay pause");
 		check(RouteFor("CustomMenu").protocol != MenuProtocol::kMetaSkills, "unrelated CustomMenu is not implicitly Meta Skills");
 		const auto achievements = RouteFor("AchievementMenu");
 		check(std::string_view(achievements.openEvent) == "AchievementsMenu_Open", "plural open event");

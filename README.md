@@ -16,7 +16,7 @@ Install the release archive as a normal Data mod with your mod manager and launc
 
 ## Supported menus
 
-Inventory, Magic, Map, and Skills are included. Optional integrations are available for [The Dragonborn's Bestiary](https://www.nexusmods.com/skyrimspecialedition/mods/123521), [Custom Skills Menu](https://www.nexusmods.com/skyrimspecialedition/mods/62423), [Character Menu SE](https://www.nexusmods.com/skyrimspecialedition/mods/173074), and [Achievement Injector](https://www.nexusmods.com/skyrimspecialedition/mods/126220). Missing optional mods are skipped automatically. The Custom Skills tab opens its selector before the selected skill tree.
+Inventory, Magic, Map, and Skills are included. Optional integrations are available for [The Dragonborn's Bestiary](https://www.nexusmods.com/skyrimspecialedition/mods/123521), [Custom Skills Menu](https://www.nexusmods.com/skyrimspecialedition/mods/62423), [Character Menu SE](https://www.nexusmods.com/skyrimspecialedition/mods/173074), [Achievement Injector](https://www.nexusmods.com/skyrimspecialedition/mods/126220), and [Enderal's Hero Menu](https://git.eddoursul.win/enderal/enderalse). Missing optional mods are skipped automatically. Enderal's Hero Menu replaces the vanilla Skills tab when installed. The Custom Skills tab opens its selector before the selected skill tree.
 
 ## Controls
 

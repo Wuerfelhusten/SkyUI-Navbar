@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.21)
 
-project(SkyUINavbar VERSION 1.0.0 DESCRIPTION "Navigation Bar for SkyUI" LANGUAGES NONE)
+project(SkyUINavbar VERSION 1.0.1 DESCRIPTION "Navigation Bar for SkyUI" LANGUAGES NONE)
 
 option(ENABLE_SKYRIM_SE "Build for pre-AE Skyrim SE" ON)
 option(ENABLE_SKYRIM_AE "Build for Skyrim AE runtimes" ON)
