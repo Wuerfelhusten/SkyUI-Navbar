@@ -4,8 +4,10 @@
 #include <algorithm>
 #include <cctype>
 #include <cstring>
+#include <mutex>
 #include <ranges>
 #include <string>
+#include <vector>
 #ifdef PlaySound
 #	undef PlaySound
 #endif
@@ -30,13 +32,47 @@ namespace Navbar::Menus
 			RE::BSResourceNiBinaryStream stream(a_path);
 			return stream.good();
 		}
-		bool IsExcludedPlayerForm()
+		// Available() is reached from every input batch through TopHost(). Opening a
+		// BSResource stream there searched loose files and every archive several times
+		// per frame (worst for missing optional assets, and far slower under Wine/Proton),
+		// which is what dropped the frame rate in unpaused input-heavy menus such as
+		// Lockpicking. Installed files cannot change while the game runs: probe once.
+		bool MetaSkillsInstalled()
 		{
-			// The vanilla transformations swap the player race to WerewolfBeastRace or
-			// DLC1VampireBeastRace. Editor IDs keep this check independent of runtime offsets.
-			const auto player = RE::PlayerCharacter::GetSingleton();
-			const auto race = player ? player->GetRace() : nullptr;
-			const auto editorID = race ? race->GetFormEditorID() : nullptr;
+			static const bool installed = HasAsset("Interface/MetaSkillsMenu/CustomMetaMenu.swf") &&
+			                              HasAsset("Scripts/metaSkillMenuScript.pex");
+			return installed;
+		}
+		bool HeroMenuInstalled()
+		{
+			static const bool installed = HasAsset("Interface/00e_heromenu.swf");
+			return installed;
+		}
+		// Registered menu factories are never removed, so only a positive lookup is
+		// remembered. Unregistered names are looked up again (a cheap hash lookup).
+		bool Registered(RE::UI* a_ui, std::string_view a_nativeName)
+		{
+			static std::mutex               mutex;
+			static std::vector<std::string> known;
+			{
+				std::scoped_lock lock(mutex);
+				if (std::ranges::find(known, a_nativeName) != known.end()) {
+					return true;
+				}
+			}
+			const auto it = a_ui->menuMap.find(RE::BSFixedString(a_nativeName));
+			if (it == a_ui->menuMap.end() || (!it->second.create && !it->second.menu)) {
+				return false;
+			}
+			std::scoped_lock lock(mutex);
+			if (std::ranges::find(known, a_nativeName) == known.end()) {
+				known.emplace_back(a_nativeName);
+			}
+			return true;
+		}
+		bool IsExcludedRace(const RE::TESRace* a_race)
+		{
+			const auto editorID = a_race ? a_race->GetFormEditorID() : nullptr;
 			if (!editorID) {
 				return false;
 			}
@@ -47,6 +83,22 @@ namespace Navbar::Menus
 			return name.find("werewolf") != std::string::npos ||
 			       name.find("vampirelord") != std::string::npos ||
 			       name.find("vampirebeast") != std::string::npos;
+		}
+		bool IsExcludedPlayerForm()
+		{
+			// The vanilla transformations swap the player race to WerewolfBeastRace or
+			// DLC1VampireBeastRace. Editor IDs keep this check independent of runtime offsets.
+			// Race forms are permanent, so the answer is cached per race identity instead of
+			// copying and lower-casing the editor ID on every input event.
+			const auto                      player = RE::PlayerCharacter::GetSingleton();
+			const auto                      race = player ? player->GetRace() : nullptr;
+			thread_local const RE::TESRace* cachedRace = nullptr;
+			thread_local bool               cachedExcluded = false;
+			if (race != cachedRace) {
+				cachedRace = race;
+				cachedExcluded = IsExcludedRace(race);
+			}
+			return cachedExcluded;
 		}
 		bool MatchesMovie(const MenuRoute& a_route, RE::IMenu* a_menu)
 		{
@@ -95,8 +147,7 @@ namespace Navbar::Menus
 			return false;
 		}
 		const auto route = RouteFor(a_name);
-		const auto it = ui->menuMap.find(RE::BSFixedString(route.nativeName));
-		if (it == ui->menuMap.end() || (!it->second.create && !it->second.menu)) {
+		if (!Registered(ui, route.nativeName)) {
 			return false;
 		}
 		// Enderal's Hero Menu is the replacement for the vanilla Skills page.
@@ -106,10 +157,10 @@ namespace Navbar::Menus
 			return false;
 		}
 		if (route.protocol == MenuProtocol::kMetaSkills) {
-			return HasAsset("Interface/MetaSkillsMenu/CustomMetaMenu.swf") && HasAsset("Scripts/metaSkillMenuScript.pex");
+			return MetaSkillsInstalled();
 		}
 		if (route.protocol == MenuProtocol::kHero) {
-			return HasAsset("Interface/00e_heromenu.swf");
+			return HeroMenuInstalled();
 		}
 		if (route.protocol == MenuProtocol::kAchievements) {
 			const auto hud = ui->GetMenu(RE::HUDMenu::MENU_NAME);

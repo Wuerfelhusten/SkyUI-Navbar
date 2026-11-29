@@ -142,12 +142,14 @@ namespace Navbar::Input
 		}
 		const auto code = device == RE::INPUT_DEVICE::kGamepad ? SKSE::InputMap::GamepadMaskToKeycode(id) :
 		                                                         (device == RE::INPUT_DEVICE::kMouse ? 256 + id : id);
-		const auto ui = RE::UI::GetSingleton();
-		const auto host = TopHost(ui);
+		// Only the switch key can start a gesture. Other held keys (for example the
+		// Lockpicking turn key, repeated every frame) must not pay for a host lookup.
+		const bool switchKey = code == Navigation::Key(device);
+		const auto host = switchKey ? TopHost(RE::UI::GetSingleton()) : Host{};
 		const auto controls = RE::ControlMap::GetSingleton();
 		const bool typing = controls && controls->GetRuntimeData().textEntryCount > 0;
-		const bool eligible = code == Navigation::Key(device) && !typing && (a_fading || host.owned);
-		if (button->IsDown() && code == Navigation::Key(device)) {
+		const bool eligible = switchKey && !typing && (a_fading || host.owned);
+		if (button->IsDown() && switchKey) {
 			SKSE::log::info("Navbar switch input: host='{}', owned={}, typing={}, fading={}, held={}, selected={}",
 				host.menu, host.owned, typing, a_fading, hold.Held(), hold.Selecting());
 		}
