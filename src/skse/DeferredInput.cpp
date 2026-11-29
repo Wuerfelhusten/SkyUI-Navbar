@@ -59,7 +59,8 @@ namespace Navbar::Input::Deferred
 	{
 		std::scoped_lock lock(mutex);
 		auto&            state = a_capture ? raw : filtered;
-		Record           record{ host, a_event->GetEventType(), a_event->GetDevice() };
+		// The owner (with its menu name) is copied only for records that are kept.
+		Record record{ {}, a_event->GetEventType(), a_event->GetDevice() };
 		record.cycleSession = cycleSession;
 		record.time = std::chrono::duration_cast<std::chrono::milliseconds>(
 			std::chrono::steady_clock::now().time_since_epoch())
@@ -101,6 +102,7 @@ namespace Navbar::Input::Deferred
 			return true;
 		}
 		if (records.size() < 512) {
+			record.owner = host;
 			records.push_back(std::move(record));
 		} else {
 			overflow = true;
