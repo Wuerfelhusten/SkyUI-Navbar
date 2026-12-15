@@ -27,12 +27,12 @@ namespace Navbar
 		states.resize(Configuration::Get().menus.size());
 		ui->AddEventSink(this);
 		installed = true;
-		// Only schedule work here. All menu/movie access stays on the main thread.
+		// Only schedule work here. All menu/movie access stays in UI tasks, which run with the game's UI locks held.
 		worker = std::jthread([this](std::stop_token a_stop) {
 			while (!a_stop.stop_requested()) {
 				std::this_thread::sleep_for(std::chrono::milliseconds(100));
 				if (!a_stop.stop_requested() && watching.load() && !taskQueued.exchange(true)) {
-					SKSE::GetTaskInterface()->AddTask([this]() {
+					SKSE::GetTaskInterface()->AddUITask([this]() {
 						Tick();
 						taskQueued.store(false);
 					});
@@ -52,7 +52,7 @@ namespace Navbar
 		if (frameQueued.exchange(true)) {
 			return;
 		}
-		SKSE::GetTaskInterface()->AddTask([this]() { Tick(); frameQueued.store(false); });
+		SKSE::GetTaskInterface()->AddUITask([this]() { Tick(); frameQueued.store(false); });
 	}
 
 	const char* MenuController::GetCurrentMenuName() const
@@ -69,7 +69,7 @@ namespace Navbar
 			// Marshal lifecycle handling to the same task queue as navigation.
 			const std::string name = a_event->menuName.c_str();
 			const bool        opening = a_event->opening;
-			SKSE::GetTaskInterface()->AddTask([this, name, opening]() {
+			SKSE::GetTaskInterface()->AddUITask([this, name, opening]() {
 				const auto ui = RE::UI::GetSingleton();
 				const auto host = ui ? ui->GetMenu(name).get() : nullptr;
 				const auto& menus = Configuration::Get().menus;

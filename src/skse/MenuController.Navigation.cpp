@@ -84,7 +84,7 @@ namespace Navbar
 		pendingTarget = a_target;
 		transitionDeadline = Clock::now() + SwitchFade::WatchdogDuration(config.fadeOutSeconds, config.fadeInSeconds);
 		watching.store(true);
-		SKSE::GetTaskInterface()->AddTask([this, sourceIndex, targetIndex]() {
+		SKSE::GetTaskInterface()->AddUITask([this, sourceIndex, targetIndex]() {
 			const auto& menus = Configuration::Get().menus;
 			auto        queue = RE::UIMessageQueue::GetSingleton();
 			auto        ui = RE::UI::GetSingleton();
